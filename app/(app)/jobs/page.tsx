@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db/client";
 import { leads, surveys } from "@/lib/db/schema";
@@ -20,26 +20,33 @@ export default async function JobsPage() {
   const session = await auth();
   const surveyorId = session?.user?.id;
 
-  const [allLeads, surveyRows] = await Promise.all([
-    // Only show jobs assigned to the current surveyor that have been approved
-    surveyorId
-      ? db
-          .select()
-          .from(leads)
-          .innerJoin(surveys, eq(surveys.jobId, leads.jobId))
-          .where(
-            and(
-              eq(leads.customerApproval, "Y"),
-              eq(surveys.surveyorId, surveyorId)
-            )
-          )
-          .orderBy(desc(leads.syncedAt))
-          .then((results) => results.map((r) => r.leads))
-      : [],
-    db.select({ jobId: surveys.jobId, status: surveys.status }).from(surveys),
-  ]);
+  // Approved jobs assigned to me, plus approved jobs not yet assigned to any
+  // surveyor (no survey row yet, or one without a surveyor) — open to claim.
+  const rows = surveyorId
+    ? await db
+        .select({
+          lead: leads,
+          surveyStatus: surveys.status,
+          assignedTo: surveys.surveyorId,
+        })
+        .from(leads)
+        .leftJoin(surveys, eq(surveys.jobId, leads.jobId))
+        .where(
+          and(
+            eq(leads.customerApproval, "Y"),
+            or(eq(surveys.surveyorId, surveyorId), isNull(surveys.surveyorId)),
+          ),
+        )
+        .orderBy(desc(leads.syncedAt))
+    : [];
 
-  const statusByJob = new Map(surveyRows.map((s) => [s.jobId, s.status]));
+  const allLeads = rows.map((r) => r.lead);
+  const statusByJob = new Map(
+    rows.filter((r) => r.surveyStatus != null).map((r) => [r.lead.jobId, r.surveyStatus!]),
+  );
+  const unassignedJobs = new Set(
+    rows.filter((r) => r.assignedTo == null).map((r) => r.lead.jobId),
+  );
 
   return (
     <div className="space-y-6">
@@ -76,10 +83,17 @@ export default async function JobsPage() {
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400">{lead.jobId}</p>
                         </div>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusBadge[status]}`}
-                        >
-                          {status === "none" ? "Not started" : status}
+                        <span className="flex flex-col items-end gap-1">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusBadge[status]}`}
+                          >
+                            {status === "none" ? "Not started" : status}
+                          </span>
+                          {unassignedJobs.has(lead.jobId) && (
+                            <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+                              Unassigned — open to claim
+                            </span>
+                          )}
                         </span>
                       </div>
                       <p className="text-sm text-slate-600 dark:text-slate-400">

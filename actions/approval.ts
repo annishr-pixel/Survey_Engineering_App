@@ -124,6 +124,54 @@ export async function approveCustomer(
 }
 
 /**
+ * Assign (or reassign) a job's survey to a surveyor. Sales only.
+ * Creates the survey row when the job doesn't have one yet; refuses to move
+ * a survey that has already been submitted.
+ */
+export async function assignSurveyor(
+  jobId: string,
+  surveyorId: string,
+): Promise<ApprovalResult> {
+  const user = await requireSales();
+  const ctx = { action: "assignSurveyor", actor: user.email, actorId: user.id, jobId, surveyorId };
+
+  const [surveyor] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, surveyorId));
+  if (!surveyor) return { ok: false, error: "Surveyor not found." };
+
+  const [lead] = await db
+    .select({ id: leads.id })
+    .from(leads)
+    .where(eq(leads.jobId, jobId));
+  if (!lead) return { ok: false, error: "No lead found for this job." };
+
+  const [existing] = await db
+    .select({ id: surveys.id, status: surveys.status })
+    .from(surveys)
+    .where(eq(surveys.jobId, jobId));
+
+  if (existing?.status === "submitted") {
+    return { ok: false, error: "This survey has already been submitted and cannot be reassigned." };
+  }
+
+  if (existing) {
+    await db.update(surveys).set({ surveyorId, updatedAt: new Date() }).where(eq(surveys.id, existing.id));
+  } else {
+    await db
+      .insert(surveys)
+      .values({ jobId, leadId: lead.id, surveyorId, status: "draft" })
+      .onConflictDoNothing({ target: surveys.jobId });
+  }
+
+  await logEvent("info", "initial_approval.assign.surveyor_updated", ctx);
+  revalidatePath("/jobs");
+  revalidatePath("/sales/survey-approvals");
+  return { ok: true };
+}
+
+/**
  * Customer declined → set "Customer Approval" to "N" and record the reason in
  * the Notion "Reason for Rejection" field. A reason is required.
  */

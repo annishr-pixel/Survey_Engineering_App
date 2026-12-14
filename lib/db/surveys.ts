@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "./client";
 import { leads, photos, surveys } from "./schema";
 import type { Lead, Photo, Survey } from "./schema";
@@ -21,7 +21,19 @@ export async function getOrCreateDraft(
   leadId: string | null,
 ): Promise<Survey> {
   const existing = await getSurveyByJobId(jobId);
-  if (existing) return existing;
+  if (existing) {
+    // Unassigned survey (approved without a surveyor, or synced from Notion):
+    // first surveyor to open it claims the job.
+    if (!existing.surveyorId) {
+      const [claimed] = await db
+        .update(surveys)
+        .set({ surveyorId, updatedAt: new Date() })
+        .where(and(eq(surveys.id, existing.id), isNull(surveys.surveyorId)))
+        .returning();
+      return claimed ?? (await getSurveyByJobId(jobId)) ?? existing;
+    }
+    return existing;
+  }
 
   const [created] = await db
     .insert(surveys)
