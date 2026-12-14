@@ -1,5 +1,8 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  doublePrecision,
+  index,
   integer,
   jsonb,
   numeric,
@@ -80,6 +83,14 @@ export const leads = pgTable(
     fitArrangement: boolean("fit_arrangement"),
     conservationArea: boolean("conservation_area"),
     councilDetails: text("council_details"),
+
+    /* Geocoded site location (app-owned — never written by the Notion sync;
+       populated lazily from address/postcode for clock-in geofencing). */
+    lat: doublePrecision("lat"),
+    lng: doublePrecision("lng"),
+    geocodedAt: timestamp("geocoded_at", { withTimezone: true }),
+    /** "postcodes.io" | "nominatim" | "failed" */
+    geocodeSource: text("geocode_source"),
 
     notionStatus: text("notion_status"),
     customerApproval: text("customer_approval"),
@@ -203,6 +214,51 @@ export const photos = pgTable("photos", {
 });
 
 /* ------------------------------------------------------------------ */
+/* Site visits — geofenced clock-in/out per survey trip                */
+/* ------------------------------------------------------------------ */
+
+export const siteVisits = pgTable(
+  "site_visits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    surveyId: uuid("survey_id")
+      .notNull()
+      .references(() => surveys.id, { onDelete: "cascade" }),
+    jobId: text("job_id").notNull(),
+    surveyorId: uuid("surveyor_id")
+      .notNull()
+      .references(() => users.id),
+
+    clockInAt: timestamp("clock_in_at", { withTimezone: true }).notNull().defaultNow(),
+    clockInLat: doublePrecision("clock_in_lat"),
+    clockInLng: doublePrecision("clock_in_lng"),
+    clockInAccuracyM: real("clock_in_accuracy_m"),
+    /** Server-computed distance to the geocoded site; null = unverifiable. */
+    clockInDistanceM: real("clock_in_distance_m"),
+
+    clockOutAt: timestamp("clock_out_at", { withTimezone: true }),
+    clockOutLat: doublePrecision("clock_out_lat"),
+    clockOutLng: doublePrecision("clock_out_lng"),
+    clockOutAccuracyM: real("clock_out_accuracy_m"),
+    clockOutDistanceM: real("clock_out_distance_m"),
+
+    /** Set when clocking in/out outside the geofence (or without GPS). */
+    overrideReason: text("override_reason"),
+    /** Flagged entries are highlighted for office review. */
+    flagged: boolean("flagged").notNull().default(false),
+
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    surveyIdx: index("site_visits_survey_id_idx").on(t.surveyId),
+    // At most one open visit (no clock-out yet) per survey.
+    oneOpenPerSurvey: uniqueIndex("site_visits_one_open_per_survey")
+      .on(t.surveyId)
+      .where(sql`${t.clockOutAt} IS NULL`),
+  }),
+);
+
+/* ------------------------------------------------------------------ */
 /* Inferred types                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -211,3 +267,4 @@ export type Lead = typeof leads.$inferSelect;
 export type Survey = typeof surveys.$inferSelect;
 export type NewSurvey = typeof surveys.$inferInsert;
 export type Photo = typeof photos.$inferSelect;
+export type SiteVisit = typeof siteVisits.$inferSelect;

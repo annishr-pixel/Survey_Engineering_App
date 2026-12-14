@@ -7,7 +7,12 @@ import {
   getSurveyPhotos,
   getSurveyByJobId,
 } from "@/lib/db/surveys";
+import { getOpenVisit, getVisitsForSurvey } from "@/lib/db/visits";
+import { ensureLeadGeocoded } from "@/lib/geocode";
+import { env } from "@/lib/env";
+import { toVisitDTO } from "@/lib/visits-core";
 import { SurveyForm } from "@/components/survey/SurveyForm";
+import { ClockCard } from "@/components/survey/ClockCard";
 import { Card, CardBody } from "@/components/ui/card";
 import { HeroBanner } from "@/components/HeroBanner";
 import type { PhotoRecord } from "@/actions/photo";
@@ -50,6 +55,20 @@ export default async function JobSurveyPage({
   const survey = await getOrCreateDraft(jobId, surveyorId, lead?.id ?? null);
   const photos = await getSurveyPhotos(survey.id);
 
+  // Geocode the site lazily (cached on the lead); never break the page on failure.
+  let site: { lat: number; lng: number } | null = null;
+  if (lead) {
+    try {
+      site = await ensureLeadGeocoded(lead);
+    } catch {
+      site = null;
+    }
+  }
+
+  const visits = await getVisitsForSurvey(survey.id);
+  const openVisit = (await getOpenVisit(survey.id)) ?? null;
+  const pastVisits = visits.filter((v) => v.clockOutAt != null);
+
   const photosBySection: Record<string, PhotoRecord[]> = {};
   for (const p of photos) {
     (photosBySection[p.section] ??= []).push({
@@ -73,7 +92,22 @@ export default async function JobSurveyPage({
         subtitle="Complete the site survey form with all technical details"
       />
 
-      <SurveyForm survey={survey} lead={lead} photosBySection={photosBySection} />
+      <ClockCard
+        jobId={jobId}
+        surveyStatus={survey.status}
+        openVisit={openVisit ? toVisitDTO(openVisit) : null}
+        pastVisits={pastVisits.map(toVisitDTO)}
+        siteGeocoded={site != null}
+        address={lead?.address ?? null}
+        radiusM={env.GEOFENCE_RADIUS_M}
+      />
+
+      <SurveyForm
+        survey={survey}
+        lead={lead}
+        photosBySection={photosBySection}
+        hasOpenVisit={openVisit != null}
+      />
     </div>
   );
 }

@@ -74,4 +74,10 @@ export const env = {
   get INITIAL_ESTIMATION_FILE_PATH() {
     return optional("INITIAL_ESTIMATION_FILE_PATH");
   },
+
+  /** Geofence radius (metres) for surveyor clock-in/out around the site. */
+  get GEOFENCE_RADIUS_M() {
+    const n = Number(process.env.GEOFENCE_RADIUS_M ?? 250);
+    return Number.isFinite(n) && n > 0 ? n : 250;
+  },
 };

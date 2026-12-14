@@ -7,8 +7,16 @@ import { db } from "@/lib/db/client";
 import { leads, surveys } from "@/lib/db/schema";
 import { getSurveyByJobId } from "@/lib/db/surveys";
 import { draftSchema, submitSchema } from "@/lib/validation/survey";
+import { positionSchema } from "@/lib/validation/visit";
+import { performClockOut } from "@/lib/visits-core";
 import { pushReadyForQuotation } from "@/lib/notion/sync";
 import { sendSurveySubmittedEmail } from "@/lib/email";
+import { logEvent } from "@/lib/logger";
+import { z } from "zod";
+
+const submitOptionsSchema = z
+  .object({ clockOut: z.object({ position: positionSchema.nullable() }).optional() })
+  .optional();
 
 /** Top-level (typed column) keys — everything in the schema except `extras`. */
 const COLUMN_KEYS = Object.keys(draftSchema.shape).filter((k) => k !== "extras");
@@ -71,8 +79,9 @@ export async function saveDraft(
 export async function submitSurvey(
   jobId: string,
   values: unknown,
+  options?: unknown,
 ): Promise<ActionResult> {
-  await requireEditor();
+  const user = await requireEditor();
 
   const existing = await getSurveyByJobId(jobId);
   if (!existing) return { ok: false, error: "Survey not found." };
@@ -99,6 +108,23 @@ export async function submitSurvey(
       updatedAt: new Date(),
     })
     .where(eq(surveys.jobId, jobId));
+
+  // 1b) Best-effort auto clock-out of any open site visit (never blocks submit).
+  try {
+    const parsedOpts = submitOptionsSchema.safeParse(options);
+    const clockOutOpt = parsedOpts.success ? parsedOpts.data?.clockOut : undefined;
+    if (clockOutOpt) {
+      await performClockOut({
+        surveyId: existing.id,
+        jobId,
+        actor: { id: user.id, email: user.email ?? "" },
+        position: clockOutOpt.position,
+        source: "submit",
+      });
+    }
+  } catch (e) {
+    await logEvent("error", "site_visit.clock_out.auto_failed", { jobId, error: e });
+  }
 
   // 2) Best-effort Notion write-back.
   const [lead] = await db.select().from(leads).where(eq(leads.jobId, jobId));

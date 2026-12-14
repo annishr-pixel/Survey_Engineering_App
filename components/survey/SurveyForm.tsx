@@ -122,12 +122,15 @@ export function SurveyForm({
   lead,
   photosBySection,
   submittedHref,
+  hasOpenVisit = false,
 }: {
   survey: Survey;
   lead: Lead | undefined;
   photosBySection: Record<string, PhotoRecord[]>;
   /** Where to go after a successful submit. Defaults to the surveyor confirmation page. */
   submittedHref?: string;
+  /** True when the surveyor is still clocked in — submit offers auto clock-out. */
+  hasOpenVisit?: boolean;
 }) {
   const router = useRouter();
   const readOnly = survey.status === "submitted";
@@ -163,10 +166,35 @@ export function SurveyForm({
     return () => sub.unsubscribe();
   }, [form, survey.jobId, readOnly]);
 
+  /** Best-effort GPS fix for the auto clock-out; null when unavailable. */
+  function getSubmitPosition(): Promise<{ lat: number; lng: number; accuracyM: number } | null> {
+    return new Promise((resolve) => {
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        resolve(null);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (p) =>
+          resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyM: p.coords.accuracy }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 60_000 },
+      );
+    });
+  }
+
   async function onSubmit(values: FormValues) {
     setSubmitting(true);
     setFormError(null);
-    const res = await submitSurvey(survey.jobId, values);
+
+    let options: { clockOut: { position: Awaited<ReturnType<typeof getSubmitPosition>> } } | undefined;
+    if (
+      hasOpenVisit &&
+      window.confirm("You're still clocked in on this site visit. Submit and clock out now?")
+    ) {
+      options = { clockOut: { position: await getSubmitPosition() } };
+    }
+
+    const res = await submitSurvey(survey.jobId, values, options);
     if (res.ok) {
       router.push(submittedHref ?? `/jobs/${encodeURIComponent(survey.jobId)}/submitted`);
       return;

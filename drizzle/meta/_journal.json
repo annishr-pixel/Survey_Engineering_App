@@ -15,6 +15,13 @@
       "when": 1782908425128,
       "tag": "0001_brown_romulus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797281364802,
+      "tag": "0002_warm_bloodstorm",
+      "breakpoints": true
     }
   ]
 }

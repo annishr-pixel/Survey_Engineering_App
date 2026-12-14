@@ -260,6 +260,8 @@ export async function syncLeads(): Promise<{
     const d = details ? details.properties : {};
 
     const amount = map.getNumber(e, ENQ.estimatedAmount);
+    // NEVER add lat/lng/geocodedAt/geocodeSource here — they are app-owned
+    // (clock-in geofencing) and must survive this sync's onConflictDoUpdate.
     const row: LeadInsert = {
       jobId,
       enquiryPageId: enquiry.id,

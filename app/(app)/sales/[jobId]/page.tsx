@@ -1,11 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft } from "lucide-react";
+import { eq } from "drizzle-orm";
 import { getSurveyByJobId, getLeadByJobId, getSurveyPhotos } from "@/lib/db/surveys";
+import { getVisitsForSurvey } from "@/lib/db/visits";
+import { db } from "@/lib/db/client";
+import { users } from "@/lib/db/schema";
+import { formatDuration } from "@/lib/geo";
 import { SECTIONS, type FieldDef } from "@/lib/survey-sections";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { Survey, Photo } from "@/lib/db/schema";
+import type { Survey, Photo, SiteVisit } from "@/lib/db/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +67,21 @@ export default async function SalesSurveyDetailPage({
   const photosBySection: Record<string, Photo[]> = {};
   for (const p of photos) (photosBySection[p.section] ??= []).push(p);
 
+  const visits = await getVisitsForSurvey(survey.id);
+  const surveyorNames = new Map<string, string>();
+  for (const id of new Set(visits.map((v) => v.surveyorId))) {
+    const [u] = await db
+      .select({ name: users.name, email: users.email })
+      .from(users)
+      .where(eq(users.id, id));
+    if (u) surveyorNames.set(id, u.name ?? u.email);
+  }
+  const totalOnSiteMs = visits.reduce(
+    (sum, v) =>
+      v.clockOutAt ? sum + Math.max(0, v.clockOutAt.getTime() - v.clockInAt.getTime()) : sum,
+    0,
+  );
+
   return (
     <div className="space-y-4">
       <div>
@@ -100,6 +120,78 @@ export default async function SalesSurveyDetailPage({
             label="Initial est."
             value={lead?.initialEstimatedAmount ? `£${lead.initialEstimatedAmount}` : null}
           />
+        </CardBody>
+      </Card>
+
+      {/* Site attendance — clock-in/out record for the office team */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Site visits (clock in / clock out)</CardTitle>
+        </CardHeader>
+        <CardBody>
+          {visits.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              No site visits recorded for this job.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  <tr>
+                    {["Surveyor", "Clock in", "Clock out", "Duration", "Distance", "Status", "Reason"].map((h) => (
+                      <th key={h} className="whitespace-nowrap px-3 py-2 font-medium">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visits.map((v) => (
+                    <tr key={v.id} className="border-b border-slate-100 dark:border-slate-700/60 align-top">
+                      <td className="whitespace-nowrap px-3 py-2">
+                        {surveyorNames.get(v.surveyorId) ?? "—"}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2">
+                        {v.clockInAt.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2">
+                        {v.clockOutAt ? (
+                          v.clockOutAt.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })
+                        ) : (
+                          <span className="font-medium text-green-700 dark:text-green-300">On site now</span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-slate-500 dark:text-slate-400">
+                        {v.clockOutAt
+                          ? formatDuration(v.clockOutAt.getTime() - v.clockInAt.getTime())
+                          : "—"}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-slate-500 dark:text-slate-400">
+                        {visitDistance(v)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2">
+                        <VisitStatusBadge visit={v} />
+                      </td>
+                      <td className="min-w-[14rem] px-3 py-2 text-slate-600 dark:text-slate-400">
+                        {v.overrideReason ?? "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                {totalOnSiteMs > 0 && (
+                  <tfoot>
+                    <tr className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      <td className="px-3 py-2" colSpan={3}>
+                        Total time on site
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2">{formatDuration(totalOnSiteMs)}</td>
+                      <td colSpan={3} />
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </div>
+          )}
         </CardBody>
       </Card>
 
@@ -147,6 +239,35 @@ export default async function SalesSurveyDetailPage({
         );
       })}
     </div>
+  );
+}
+
+function visitDistance(v: SiteVisit): string {
+  const fmt = (n: number | null) => (n == null ? "—" : `${Math.round(n)} m`);
+  if (v.clockInDistanceM == null && v.clockOutDistanceM == null) return "—";
+  return `in ${fmt(v.clockInDistanceM)} / out ${fmt(v.clockOutDistanceM)}`;
+}
+
+function VisitStatusBadge({ visit }: { visit: SiteVisit }) {
+  const base = "rounded-full px-2 py-0.5 text-xs font-medium";
+  if (visit.flagged) {
+    return (
+      <span className={`${base} bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300`}>
+        Flagged
+      </span>
+    );
+  }
+  if (visit.clockInDistanceM == null) {
+    return (
+      <span className={`${base} bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300`}>
+        Unverified
+      </span>
+    );
+  }
+  return (
+    <span className={`${base} bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300`}>
+      Verified
+    </span>
   );
 }
 
