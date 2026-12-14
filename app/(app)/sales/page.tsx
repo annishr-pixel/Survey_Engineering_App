@@ -62,8 +62,8 @@ export default async function SalesPage({
       />
 
       <div>
-        <h2 className="text-2xl font-semibold text-slate-900">Sales-Pitch</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <h2 className="section-title">Sales-Pitch</h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Submitted surveys ready for quotation ({rows.length}). Review completed projects and prepare proposals.
         </p>
       </div>
@@ -109,7 +109,7 @@ export default async function SalesPage({
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
               <tr>
                 {["Customer", "Job ID", "kW", "Panels", "Fuse", "Looped", "Asbestos", "DC m", "AC m", "Scaffold permit", "Roof", "Submitted", ""].map(
                   (h, i) => (
@@ -129,7 +129,7 @@ export default async function SalesPage({
                 </tr>
               ) : (
                 rows.map((r) => (
-                  <tr key={r.jobId} className="border-b border-slate-100 hover:bg-slate-50">
+                  <tr key={r.jobId} className="border-b border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-800/60">
                     <td className="px-3 py-2">
                       <Link
                         href={`/sales/${encodeURIComponent(r.jobId)}`}
@@ -138,19 +138,19 @@ export default async function SalesPage({
                         {r.customerName ?? "—"}
                       </Link>
                     </td>
-                    <td className="px-3 py-2 text-slate-500">{r.jobId}</td>
+                    <td className="px-3 py-2 text-slate-500 dark:text-slate-400">{r.jobId}</td>
                     <td className="px-3 py-2">{r.viableSystemKw ?? "—"}</td>
                     <td className="px-3 py-2">{r.panelQuantity ?? "—"}</td>
                     <td className="px-3 py-2">{r.mainFuseRating ?? "—"}</td>
                     <td className="px-3 py-2">{yn(r.loopedSupply)}</td>
-                    <td className={`px-3 py-2 ${r.asbestosPresent ? "font-semibold text-red-600" : ""}`}>
+                    <td className={`px-3 py-2 ${r.asbestosPresent ? "font-semibold text-red-600 dark:text-red-400" : ""}`}>
                       {yn(r.asbestosPresent)}
                     </td>
                     <td className="px-3 py-2">{r.dcCableLengthM ?? "—"}</td>
                     <td className="px-3 py-2">{r.acCableLengthM ?? "—"}</td>
                     <td className="px-3 py-2">{yn(r.scaffoldPermitRequired)}</td>
                     <td className="px-3 py-2">{r.roofType ?? "—"}</td>
-                    <td className="px-3 py-2 text-slate-500">
+                    <td className="px-3 py-2 text-slate-500 dark:text-slate-400">
                       {r.submittedAt ? new Date(r.submittedAt).toLocaleDateString("en-GB") : "—"}
                     </td>
                     <td className="px-3 py-2">

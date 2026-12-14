@@ -21,17 +21,17 @@ export default async function SubmittedPage({
     <div className="mx-auto max-w-md">
       <Card>
         <CardBody className="space-y-5 text-center">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-green-600" />
+          <CheckCircle2 className="mx-auto h-12 w-12 text-green-600 dark:text-green-400" />
           <div>
-            <h1 className="text-xl font-semibold">Survey submitted</h1>
-            <p className="text-sm text-slate-500">
+            <h1 className="section-title">Survey submitted</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               {lead?.customerName ?? jobId} is now ready for quotation.
             </p>
           </div>
 
           {survey && !survey.notionPushed && (
-            <div className="space-y-3 rounded-lg bg-amber-50 p-3 text-left">
-              <p className="flex items-start gap-2 text-sm text-amber-800">
+            <div className="space-y-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 p-3 text-left">
+              <p className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 The survey is saved, but the Notion status couldn’t be updated.
                 The sales team won’t see it move to “Ready for Quotation” until
@@ -42,7 +42,7 @@ export default async function SubmittedPage({
           )}
 
           {survey?.notionPushed && (
-            <p className="text-sm text-green-700">Notion status updated ✓</p>
+            <p className="text-sm text-green-700 dark:text-green-300">Notion status updated ✓</p>
           )}
 
           <div className="space-y-2">

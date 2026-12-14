@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { ShaderBackground } from "@/components/ui/shader-background";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { signOutAction } from "./actions";
 
 export default async function AppLayout({
@@ -66,6 +67,7 @@ export default async function AppLayout({
                 {role}
               </span>
             </span>
+            <ThemeToggle />
             <form action={signOutAction}>
               <Button variant="secondary" type="submit" className="min-h-9 px-3 py-1">
                 Sign out
@@ -75,7 +77,7 @@ export default async function AppLayout({
         </div>
       </header>
       <main className="relative z-10 mx-auto max-w-5xl px-4 py-6">
-        <div className="rounded-2xl bg-slate-50/85 p-4 shadow-2xl ring-1 ring-white/50 backdrop-blur-xl sm:p-6">
+        <div className="rounded-2xl bg-slate-50/85 p-4 shadow-2xl ring-1 ring-white/50 backdrop-blur-xl dark:bg-slate-950/80 dark:ring-white/10 sm:p-6">
           {children}
         </div>
       </main>

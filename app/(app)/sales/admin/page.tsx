@@ -14,7 +14,7 @@ export default async function AdminPage() {
   if (!session?.user || session.user.role !== "sales") {
     return (
       <Card>
-        <CardBody className="text-center text-red-600">
+        <CardBody className="text-center text-red-600 dark:text-red-400">
           Unauthorized: Only sales team members can access the admin panel.
         </CardBody>
       </Card>
@@ -33,7 +33,7 @@ export default async function AdminPage() {
   if (error) {
     return (
       <Card>
-        <CardBody className="text-center text-red-600">{error}</CardBody>
+        <CardBody className="text-center text-red-600 dark:text-red-400">{error}</CardBody>
       </Card>
     );
   }
@@ -41,7 +41,7 @@ export default async function AdminPage() {
   return (
     <div className="space-y-6">
       <div className="mb-4">
-        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800">
+        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
           <ChevronLeft className="h-4 w-4" /> Back to Dashboard
         </Link>
       </div>

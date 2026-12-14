@@ -29,7 +29,7 @@ export function RefreshLeadsButton() {
 
   return (
     <div className="flex items-center gap-3">
-      {message && <span className="text-sm text-slate-500">{message}</span>}
+      {message && <span className="text-sm text-slate-500 dark:text-slate-400">{message}</span>}
       <Button onClick={refresh} disabled={loading || isPending} variant="secondary">
         <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
         {loading ? "Refreshing…" : "Refresh leads"}

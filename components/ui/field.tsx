@@ -8,15 +8,18 @@ export function Label({
   ...props
 }: React.LabelHTMLAttributes<HTMLLabelElement> & { required?: boolean }) {
   return (
-    <label className={cn("block text-sm font-medium text-slate-700", className)} {...props}>
+    <label
+      className={cn("block text-sm font-medium text-slate-700 dark:text-slate-300", className)}
+      {...props}
+    >
       {children}
-      {required && <span className="ml-0.5 text-red-600">*</span>}
+      {required && <span className="ml-0.5 text-red-600 dark:text-red-400">*</span>}
     </label>
   );
 }
 
 const baseField =
-  "block w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-sm placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-slate-100";
+  "block w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 shadow-sm placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-800";
 
 export const Input = React.forwardRef<
   HTMLInputElement,
@@ -50,7 +53,7 @@ Select.displayName = "Select";
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-sm text-red-600">{message}</p>;
+  return <p className="mt-1 text-sm text-red-600 dark:text-red-400">{message}</p>;
 }
 
 export function FieldRow({
@@ -73,7 +76,7 @@ export function FieldRow({
       <Label htmlFor={htmlFor} required={required}>
         {label}
       </Label>
-      {hint && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
       {children}
       <FieldError message={error} />
     </div>

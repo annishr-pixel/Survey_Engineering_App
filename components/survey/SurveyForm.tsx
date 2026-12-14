@@ -201,13 +201,13 @@ export function SurveyForm({
       <nav className="hidden lg:block">
         <ul className="sticky top-20 space-y-1 text-sm">
           <li>
-            <a href="#section-3.1" className="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100">
+            <a href="#section-3.1" className="block rounded px-2 py-1 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
               3.1 Customer & Site
             </a>
           </li>
           {SECTIONS.map((s) => (
             <li key={s.id}>
-              <a href={`#section-${s.id}`} className="block rounded px-2 py-1 text-slate-600 hover:bg-slate-100">
+              <a href={`#section-${s.id}`} className="block rounded px-2 py-1 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
                 {s.id} {s.title}
               </a>
             </li>
@@ -269,10 +269,10 @@ export function SurveyForm({
         ))}
 
         {/* Footer / submit bar */}
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-md backdrop-blur">
+        <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 p-3 shadow-md backdrop-blur">
           <SaveIndicator readOnly={readOnly} state={saveState} savedAt={savedAt} />
           <div className="flex items-center gap-3">
-            {formError && <span className="text-sm text-red-600">{formError}</span>}
+            {formError && <span className="text-sm text-red-600 dark:text-red-400">{formError}</span>}
             {readOnly ? (
               <Button type="button" variant="secondary" disabled={reopening} onClick={onReopen}>
                 {reopening ? "Enabling edit…" : "Edit survey"}
@@ -293,7 +293,7 @@ function ReadOnly({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
       <dt className="text-xs uppercase tracking-wide text-slate-400">{label}</dt>
-      <dd className="text-slate-800">{value || "—"}</dd>
+      <dd className="text-slate-800 dark:text-slate-200">{value || "—"}</dd>
     </div>
   );
 }
@@ -308,13 +308,13 @@ function SaveIndicator({
   savedAt: Date | null;
 }) {
   if (readOnly) {
-    return <span className="text-sm font-medium text-green-700">Submitted — read only</span>;
+    return <span className="text-sm font-medium text-green-700 dark:text-green-300">Submitted — read only</span>;
   }
-  if (state === "saving") return <span className="text-sm text-slate-500">Saving…</span>;
-  if (state === "error") return <span className="text-sm text-red-600">Save failed — retrying on next change</span>;
+  if (state === "saving") return <span className="text-sm text-slate-500 dark:text-slate-400">Saving…</span>;
+  if (state === "error") return <span className="text-sm text-red-600 dark:text-red-400">Save failed — retrying on next change</span>;
   if (savedAt) {
     return (
-      <span className="text-sm text-slate-500">
+      <span className="text-sm text-slate-500 dark:text-slate-400">
         Saved ·{" "}
         {savedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
       </span>

@@ -117,8 +117,8 @@ export function UserManagement({ initialUsers }: { initialUsers: UserWithoutPass
   return (
     <div className="space-y-6">
       {/* Messages */}
-      {error && <div className="rounded-lg bg-red-50 p-4 text-sm text-red-600">{error}</div>}
-      {success && <div className="rounded-lg bg-green-50 p-4 text-sm text-green-600">{success}</div>}
+      {error && <div className="rounded-lg bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-600 dark:text-red-400">{error}</div>}
+      {success && <div className="rounded-lg bg-green-50 dark:bg-green-950/40 p-4 text-sm text-green-600 dark:text-green-400">{success}</div>}
 
       {/* Create User Section */}
       <Card>
@@ -128,51 +128,51 @@ export function UserManagement({ initialUsers }: { initialUsers: UserWithoutPass
               <Plus className="h-4 w-4" /> Create New User
             </Button>
           ) : (
-            <div className="space-y-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
-              <h3 className="font-semibold text-slate-900">Create New User</h3>
+            <div className="space-y-4 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-4">
+              <h3 className="section-title">Create New User</h3>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">Email</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Email</label>
                 <input
                   type="email"
                   value={newUser.email}
                   onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
                   placeholder="user@example.com"
-                  className="mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
                   disabled={busy}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">Password</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
                 <input
                   type="password"
                   value={newUser.password}
                   onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
                   placeholder="Enter password"
-                  className="mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
                   disabled={busy}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">Name (optional)</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Name (optional)</label>
                 <input
                   type="text"
                   value={newUser.name}
                   onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
                   placeholder="Full name"
-                  className="mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
                   disabled={busy}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">Role</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Role</label>
                 <select
                   value={newUser.role}
                   onChange={(e) => setNewUser({ ...newUser, role: e.target.value as "surveyor" | "sales" })}
-                  className="mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
                   disabled={busy}
                 >
                   <option value="surveyor">Surveyor</option>
@@ -202,32 +202,32 @@ export function UserManagement({ initialUsers }: { initialUsers: UserWithoutPass
 
       {/* Users List */}
       <div>
-        <h2 className="mb-4 text-lg font-semibold">Users ({users.length})</h2>
+        <h2 className="section-title mb-4">Users ({users.length})</h2>
         <div className="space-y-3">
           {users.map((u) => (
             <Card key={u.id}>
               <CardBody className="space-y-3">
                 {editingId === u.id ? (
                   // Edit mode
-                  <div className="space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
+                  <div className="space-y-3 rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 p-3">
                     <div>
-                      <label className="block text-sm font-medium text-slate-700">Name</label>
+                      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
                       <input
                         type="text"
                         value={editForm.name}
                         onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                         placeholder="Full name"
-                        className="mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                        className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
                         disabled={busy}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-slate-700">Role</label>
+                      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Role</label>
                       <select
                         value={editForm.role}
                         onChange={(e) => setEditForm({ ...editForm, role: e.target.value as "surveyor" | "sales" })}
-                        className="mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                        className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
                         disabled={busy}
                       >
                         <option value="surveyor">Surveyor</option>
@@ -259,8 +259,8 @@ export function UserManagement({ initialUsers }: { initialUsers: UserWithoutPass
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
                         <p className="font-semibold">{u.name || "—"}</p>
-                        <p className="text-xs text-slate-500">{u.email}</p>
-                        <p className="mt-1 inline-block rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
+                        <p className="mt-1 inline-block rounded-full bg-slate-100 dark:bg-slate-700 px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                           {u.role === "surveyor" ? "🔍 Surveyor" : "📊 Sales Team"}
                         </p>
                       </div>
@@ -269,7 +269,7 @@ export function UserManagement({ initialUsers }: { initialUsers: UserWithoutPass
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap gap-2 border-t border-slate-100 dark:border-slate-700/60 pt-3">
                       <Button
                         variant="secondary"
                         onClick={() => {
@@ -305,9 +305,9 @@ export function UserManagement({ initialUsers }: { initialUsers: UserWithoutPass
                     </div>
 
                     {resetPasswordId === u.id && (
-                      <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3">
+                      <div className="space-y-2 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3">
                         <div>
-                          <label className="block text-sm font-medium text-slate-700">
+                          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                             New Password
                           </label>
                           <input
@@ -315,7 +315,7 @@ export function UserManagement({ initialUsers }: { initialUsers: UserWithoutPass
                             value={resetPassword}
                             onChange={(e) => setResetPassword(e.target.value)}
                             placeholder="Enter new password"
-                            className="mt-1 block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                            className="mt-1 block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
                             disabled={busy}
                           />
                         </div>

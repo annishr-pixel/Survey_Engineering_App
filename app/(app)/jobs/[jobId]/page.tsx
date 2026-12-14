@@ -34,12 +34,12 @@ export default async function JobSurveyPage({
       <div className="space-y-4">
         <Link
           href="/jobs"
-          className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"
+          className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800"
         >
           <ChevronLeft className="h-4 w-4" /> All jobs
         </Link>
         <Card>
-          <CardBody className="text-center text-red-600">
+          <CardBody className="text-center text-red-600 dark:text-red-400">
             This job is not assigned to you. Please contact your manager.
           </CardBody>
         </Card>
@@ -63,7 +63,7 @@ export default async function JobSurveyPage({
     <div className="space-y-4">
       <Link
         href="/jobs"
-        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800"
+        className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
       >
         <ChevronLeft className="h-4 w-4" /> Back to Jobs
       </Link>

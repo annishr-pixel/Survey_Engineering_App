@@ -9,9 +9,9 @@ import { ChevronLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 function approvalBadge(a: string | null) {
-  if (a === "Y") return "bg-green-100 text-green-800";
-  if (a === "N") return "bg-red-100 text-red-700";
-  return "bg-amber-100 text-amber-800";
+  if (a === "Y") return "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300";
+  if (a === "N") return "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300";
+  return "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300";
 }
 
 export default async function SurveyApprovalsPage() {
@@ -28,7 +28,7 @@ export default async function SurveyApprovalsPage() {
   return (
     <div className="space-y-5">
       <div className="mb-4">
-        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800">
+        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
           <ChevronLeft className="h-4 w-4" /> Back to Dashboard
         </Link>
       </div>
@@ -38,8 +38,8 @@ export default async function SurveyApprovalsPage() {
         subtitle="Review and approve customer surveys. Assign surveyors to approved jobs."
       />
 
-      <div className="rounded-lg bg-blue-50 p-4 border border-blue-200">
-        <p className="text-sm text-slate-700">
+      <div className="rounded-lg bg-blue-50 dark:bg-blue-950/40 p-4 border border-blue-200 dark:border-blue-900">
+        <p className="text-sm text-slate-700 dark:text-slate-300">
           <strong>Total Enquiries:</strong> {rows.length} ·
           <strong className="ml-4">Awaiting Approval:</strong> {pending}
         </p>
@@ -47,11 +47,11 @@ export default async function SurveyApprovalsPage() {
 
       {loadError ? (
         <Card>
-          <CardBody className="text-center text-red-600">{loadError}</CardBody>
+          <CardBody className="text-center text-red-600 dark:text-red-400">{loadError}</CardBody>
         </Card>
       ) : rows.length === 0 ? (
         <Card>
-          <CardBody className="text-center text-slate-500">
+          <CardBody className="text-center text-slate-500 dark:text-slate-400">
             No enquiries awaiting survey approval.
           </CardBody>
         </Card>
@@ -64,8 +64,8 @@ export default async function SurveyApprovalsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{r.customerName ?? "Unknown customer"}</p>
-                      <p className="text-xs text-slate-500">{r.jobId ?? "—"}</p>
-                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{r.jobId ?? "—"}</p>
+                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600 dark:text-slate-400">
                         <span>
                           Initial estimate:{" "}
                           <strong>
@@ -90,7 +90,7 @@ export default async function SurveyApprovalsPage() {
                     </span>
                   </div>
 
-                  <div className="flex justify-end border-t border-slate-100 pt-3">
+                  <div className="flex justify-end border-t border-slate-100 dark:border-slate-700/60 pt-3">
                     <ApprovalActions
                       enquiryPageId={r.enquiryPageId}
                       currentApproval={r.customerApproval}

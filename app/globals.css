@@ -4,6 +4,11 @@
 
 :root {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
 }
 
 html,
@@ -12,7 +17,7 @@ body {
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
 }
 
 /* Larger touch targets for on-site mobile use. */
@@ -22,5 +27,23 @@ body {
   textarea,
   button {
     @apply text-base;
+  }
+}
+
+/*
+ * Standardised type scale — use these instead of ad-hoc text-* sizes:
+ *   .page-title    page heading (HeroBanner / detail pages)
+ *   .page-subtitle supporting line under a page heading
+ *   .section-title section heading inside a page
+ */
+@layer components {
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl;
+  }
+  .page-subtitle {
+    @apply mt-2 text-sm text-slate-600 dark:text-slate-400 sm:text-base;
+  }
+  .section-title {
+    @apply text-lg font-semibold text-slate-900 dark:text-slate-100;
   }
 }

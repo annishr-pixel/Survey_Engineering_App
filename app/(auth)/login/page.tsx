@@ -8,6 +8,7 @@ import { authenticate, type LoginState } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input, Label, FieldError } from "@/components/ui/field";
 import { Card, CardBody } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -26,6 +27,10 @@ export default function LoginPage() {
       {/* Animated shader backdrop */}
       <ShaderBackground />
 
+      <div className="absolute right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
+
       <main className="relative z-10 flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-sm">
         <CardBody className="space-y-6">
@@ -38,7 +43,7 @@ export default function LoginPage() {
               priority
               className="h-auto w-48"
             />
-            <p className="text-sm text-slate-500">Solar Survey Application</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Solar Survey Application</p>
           </div>
 
           <form action={formAction} className="space-y-4">

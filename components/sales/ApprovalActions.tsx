@@ -108,20 +108,20 @@ export function ApprovalActions({
       </div>
 
       {approving && !approved && (
-        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
-          <label className="block text-sm font-medium text-slate-700">
+        <div className="space-y-2 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-3">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Assign Surveyor
           </label>
           {loadingSurveyors ? (
-            <p className="text-sm text-slate-500">Loading surveyors…</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Loading surveyors…</p>
           ) : surveyors.length === 0 ? (
-            <p className="text-sm text-slate-500">No surveyors available</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No surveyors available</p>
           ) : (
             <select
               value={selectedSurveyor}
               onChange={(e) => setSelectedSurveyor(e.target.value)}
               disabled={busy}
-              className="block w-full rounded border border-slate-300 px-3 py-2 text-sm"
+              className="block w-full rounded border border-slate-300 dark:border-slate-600 px-3 py-2 text-sm"
             >
               {surveyors.map((surveyor) => (
                 <option key={surveyor.id} value={surveyor.id}>
@@ -173,9 +173,9 @@ export function ApprovalActions({
       )}
 
       {rejected && !rejecting && currentReason && (
-        <p className="text-xs text-slate-500">Reason: {currentReason}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Reason: {currentReason}</p>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }

@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
 
 function badge(status: string | null) {
   const s = (status ?? "").toLowerCase();
-  if (s.startsWith("approved for final quotation")) return "bg-green-100 text-green-800";
-  if (s.startsWith("rejected for final quotation")) return "bg-red-100 text-red-700";
-  return "bg-amber-100 text-amber-800";
+  if (s.startsWith("approved for final quotation")) return "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300";
+  if (s.startsWith("rejected for final quotation")) return "bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300";
+  return "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300";
 }
 function label(status: string | null) {
   const s = (status ?? "").toLowerCase();
@@ -52,7 +52,7 @@ export default async function FinalQuotationPage() {
   return (
     <div className="space-y-5">
       <div className="mb-4">
-        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800">
+        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
           <ChevronLeft className="h-4 w-4" /> Back to Dashboard
         </Link>
       </div>
@@ -62,8 +62,8 @@ export default async function FinalQuotationPage() {
         subtitle="Review and approve final quotations for completed surveys"
       />
 
-      <div className="rounded-lg bg-amber-50 p-4 border border-amber-200">
-        <p className="text-sm text-slate-700">
+      <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 p-4 border border-amber-200 dark:border-amber-900">
+        <p className="text-sm text-slate-700 dark:text-slate-300">
           <strong>Ready for Quotation:</strong> {rows.length} ·
           <strong className="ml-4">Awaiting Confirmation:</strong> {pending}
         </p>
@@ -71,11 +71,11 @@ export default async function FinalQuotationPage() {
 
       {loadError ? (
         <Card>
-          <CardBody className="text-center text-red-600">{loadError}</CardBody>
+          <CardBody className="text-center text-red-600 dark:text-red-400">{loadError}</CardBody>
         </Card>
       ) : rows.length === 0 ? (
         <Card>
-          <CardBody className="text-center text-slate-500">
+          <CardBody className="text-center text-slate-500 dark:text-slate-400">
             No customer details at &ldquo;Survey done - Ready for Quotation&rdquo; yet.
           </CardBody>
         </Card>
@@ -88,15 +88,15 @@ export default async function FinalQuotationPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{r.customerName ?? "Unknown customer"}</p>
-                      <p className="text-xs text-slate-500">{r.jobId ?? "—"}</p>
-                      <p className="mt-1 text-sm text-slate-600">{r.address ?? "No address on file"}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{r.jobId ?? "—"}</p>
+                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{r.address ?? "No address on file"}</p>
                     </div>
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge(r.status)}`}>
                       {label(r.status)}
                     </span>
                   </div>
 
-                  <div className="border-t border-slate-100 pt-3">
+                  <div className="border-t border-slate-100 dark:border-slate-700/60 pt-3">
                     <FinalQuotationActions
                       customerDetailsPageId={r.customerDetailsPageId}
                       jobId={r.jobId}

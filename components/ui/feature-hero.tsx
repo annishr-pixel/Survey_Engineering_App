@@ -34,7 +34,7 @@ const features = [
 
 export const FeatureHero = () => {
   return (
-    <section className="py-24 bg-white px-6 font-sans relative min-h-screen">
+    <section className="py-24 bg-white dark:bg-slate-800 px-6 font-sans relative min-h-screen">
       <div className="absolute bottom-0 left-0 right-0 top-0 bg-[repeating-linear-gradient(45deg,#f3f3f3_0px_1px,transparent_1px_8px)] mask-[radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]"></div>
       <div className="absolute bottom-0 left-0 right-0 top-0 bg-[radial-gradient(125%_125%_at_50%_10%,rgba(255,255,255,0)_40%,rgba(50,97,237,1)_100%)]"></div>
 
@@ -45,10 +45,10 @@ export const FeatureHero = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
         >
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-6 text-balance">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-6 text-balance">
             Empower Your Business <br /> with AI-Driven Solar Solutions
           </h1>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-20 text-pretty">
+          <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-20 text-pretty">
             Leverage cutting-edge AI tools to optimize solar installations, allocate
             resources efficiently, and unlock actionable insights—all in one platform.
           </p>
@@ -88,15 +88,15 @@ const FeatureCard = ({ icon: Icon, title, desc, highlight }: any) => (
         'size-12 rounded-full flex items-center justify-center mb-6 transition-colors duration-200',
         highlight
           ? 'bg-blue-600 text-white shadow-xl shadow-blue-200'
-          : 'bg-blue-50 text-blue-600 group-hover:bg-blue-100'
+          : 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 group-hover:bg-blue-100'
       )}
     >
       <Icon className="size-6" />
     </div>
-    <h3 className="text-xl font-bold mb-3 text-slate-900 tracking-tight">
+    <h3 className="text-xl font-bold mb-3 text-slate-900 dark:text-slate-100 tracking-tight">
       {title}
     </h3>
-    <p className="text-slate-500 leading-relaxed text-sm max-w-xs mx-auto text-pretty">
+    <p className="text-slate-500 dark:text-slate-400 leading-relaxed text-sm max-w-xs mx-auto text-pretty">
       {desc}
     </p>
   </motion.div>

@@ -5,6 +5,7 @@ import { leads, surveys } from "@/lib/db/schema";
 import { Card, CardBody } from "@/components/ui/card";
 import { Select, Label } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { HeroBanner } from "@/components/HeroBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -152,13 +153,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold">Reports</h1>
-        <p className="text-sm text-slate-500">
-          Pipeline activity grouped by period, filterable by customer status. Click a period row to
-          see the customers registered in it.
-        </p>
-      </div>
+      <HeroBanner
+        title="Reports"
+        subtitle="Pipeline activity grouped by period, filterable by customer status. Click a period row to see the customers registered in it."
+      />
 
       {/* Filters */}
       <Card>
@@ -188,9 +186,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Kpi label="Customers" value={String(kpis.total)} />
-        <Kpi label="Approved" value={String(kpis.approved)} tone="text-green-700" />
-        <Kpi label="Rejected" value={String(kpis.rejected)} tone="text-red-600" />
-        <Kpi label="Awaiting" value={String(kpis.pending)} tone="text-amber-700" />
+        <Kpi label="Approved" value={String(kpis.approved)} tone="text-green-700 dark:text-green-300" />
+        <Kpi label="Rejected" value={String(kpis.rejected)} tone="text-red-600 dark:text-red-400" />
+        <Kpi label="Awaiting" value={String(kpis.pending)} tone="text-amber-700 dark:text-amber-300" />
         <Kpi label="Surveys done" value={String(kpis.submitted)} />
         <Kpi label="Est. value" value={gbp(kpis.value)} />
       </div>
@@ -199,7 +197,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
               <tr>
                 {["Period", "Volume", "Customers", "Approved", "Rejected", "Surveys", "Est. value", ""].map((h, i) => (
                   <th key={h || `c${i}`} className="whitespace-nowrap px-3 py-2 font-medium">{h}</th>
@@ -215,7 +213,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 grouped.map((g) => (
                   <tr
                     key={g.key}
-                    className={`border-b border-slate-100 hover:bg-slate-50 ${g.key === detailKey ? "bg-brand/5" : ""}`}
+                    className={`border-b border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-800/60 ${g.key === detailKey ? "bg-brand/5" : ""}`}
                   >
                     <td className="whitespace-nowrap px-3 py-2 font-medium">
                       <Link href={detailHref(g.key)} className="text-brand hover:underline">{g.label}</Link>
@@ -224,8 +222,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                       <div className="h-2 rounded bg-brand" style={{ width: `${Math.max(6, (g.count / maxCount) * 100)}%` }} />
                     </td>
                     <td className="px-3 py-2">{g.count}</td>
-                    <td className="px-3 py-2 text-green-700">{g.approved}</td>
-                    <td className="px-3 py-2 text-red-600">{g.rejected}</td>
+                    <td className="px-3 py-2 text-green-700 dark:text-green-300">{g.approved}</td>
+                    <td className="px-3 py-2 text-red-600 dark:text-red-400">{g.rejected}</td>
                     <td className="px-3 py-2">{g.submitted}</td>
                     <td className="px-3 py-2">{gbp(g.value)}</td>
                     <td className="px-3 py-2">
@@ -246,16 +244,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Card>
           <CardBody className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">
+              <h2 className="section-title">
                 {detailRows.length} customer{detailRows.length === 1 ? "" : "s"} · {detailLabel ?? "Selected period"}
               </h2>
-              <Link href={`/sales/reports?period=${period}&status=${status}`} className="text-sm text-slate-500 hover:underline">
+              <Link href={`/sales/reports?period=${period}&status=${status}`} className="text-sm text-slate-500 dark:text-slate-400 hover:underline">
                 Clear
               </Link>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   <tr>
                     {["Customer", "Job ID", "Approval", "Survey", "Est.", "Registered"].map((h) => (
                       <th key={h} className="whitespace-nowrap px-3 py-2 font-medium">{h}</th>
@@ -267,13 +265,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     <tr><td colSpan={6} className="px-3 py-4 text-center text-slate-400">No records.</td></tr>
                   ) : (
                     detailRows.map((r) => (
-                      <tr key={r.jobId} className="border-b border-slate-100">
+                      <tr key={r.jobId} className="border-b border-slate-100 dark:border-slate-700/60">
                         <td className="px-3 py-2">{r.customerName ?? "—"}</td>
-                        <td className="px-3 py-2 text-slate-500">{r.jobId}</td>
+                        <td className="px-3 py-2 text-slate-500 dark:text-slate-400">{r.jobId}</td>
                         <td className="px-3 py-2">{statusLabel(r)}</td>
                         <td className="px-3 py-2">{r.surveyStatus ?? "—"}</td>
                         <td className="px-3 py-2">{r.estimate ? gbp(Number(r.estimate)) : "—"}</td>
-                        <td className="px-3 py-2 text-slate-500">
+                        <td className="px-3 py-2 text-slate-500 dark:text-slate-400">
                           {new Date(r.syncedAt).toLocaleString("en-GB")}
                         </td>
                       </tr>

@@ -46,11 +46,11 @@ export default async function SalesSurveyDetailPage({
   if (!survey || survey.status !== "submitted") {
     return (
       <div className="space-y-4">
-        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
+        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800">
           <ChevronLeft className="h-4 w-4" /> Completed surveys
         </Link>
         <Card>
-          <CardBody className="text-center text-slate-500">
+          <CardBody className="text-center text-slate-500 dark:text-slate-400">
             No submitted survey found for this job.
           </CardBody>
         </Card>
@@ -65,16 +65,16 @@ export default async function SalesSurveyDetailPage({
   return (
     <div className="space-y-4">
       <div>
-        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
+        <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800">
           <ChevronLeft className="h-4 w-4" /> Completed surveys
         </Link>
         <div className="mt-1 flex items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold">{lead?.customerName ?? jobId}</h1>
+          <h1 className="page-title">{lead?.customerName ?? jobId}</h1>
           <Link href={`/sales/${encodeURIComponent(jobId)}/edit`}>
             <Button>Edit</Button>
           </Link>
         </div>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Job {jobId}
           {survey.submittedAt
             ? ` · submitted ${new Date(survey.submittedAt).toLocaleString("en-GB")}`
@@ -117,13 +117,13 @@ export default async function SalesSurveyDetailPage({
                 {section.fields.map((field) => (
                   <div key={field.name} className={field.type === "textarea" ? "sm:col-span-2" : ""}>
                     <dt className="text-xs uppercase tracking-wide text-slate-400">{field.label}</dt>
-                    <dd className="whitespace-pre-wrap text-slate-800">{displayValue(field, survey)}</dd>
+                    <dd className="whitespace-pre-wrap text-slate-800 dark:text-slate-200">{displayValue(field, survey)}</dd>
                   </div>
                 ))}
               </dl>
 
               {sectionPhotos.length > 0 && (
-                <div className="border-t border-slate-100 pt-3">
+                <div className="border-t border-slate-100 dark:border-slate-700/60 pt-3">
                   <p className="mb-2 text-xs uppercase tracking-wide text-slate-400">
                     Photos ({sectionPhotos.length})
                   </p>
@@ -134,7 +134,7 @@ export default async function SalesSurveyDetailPage({
                         href={p.blobUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="relative h-24 w-24 overflow-hidden rounded-lg border border-slate-200 hover:ring-2 hover:ring-brand"
+                        className="relative h-24 w-24 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 hover:ring-2 hover:ring-brand"
                       >
                         <Image src={p.blobUrl} alt="Survey photo" fill sizes="96px" className="object-cover" />
                       </a>
@@ -154,7 +154,7 @@ function Detail({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
       <dt className="text-xs uppercase tracking-wide text-slate-400">{label}</dt>
-      <dd className="text-slate-800">{value || "—"}</dd>
+      <dd className="text-slate-800 dark:text-slate-200">{value || "—"}</dd>
     </div>
   );
 }

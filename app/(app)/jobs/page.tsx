@@ -11,9 +11,9 @@ import { HeroBanner } from "@/components/HeroBanner";
 export const dynamic = "force-dynamic";
 
 const statusBadge: Record<string, string> = {
-  draft: "bg-amber-100 text-amber-800",
-  submitted: "bg-green-100 text-green-800",
-  none: "bg-slate-100 text-slate-600",
+  draft: "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300",
+  submitted: "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300",
+  none: "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400",
 };
 
 export default async function JobsPage() {
@@ -52,7 +52,7 @@ export default async function JobsPage() {
 
       {allLeads.length === 0 ? (
         <Card>
-          <CardBody className="text-center text-slate-500">
+          <CardBody className="text-center text-slate-500 dark:text-slate-400">
             {!surveyorId ? (
               <>Not authenticated. Please log in.</>
             ) : (
@@ -74,7 +74,7 @@ export default async function JobsPage() {
                           <p className="font-semibold">
                             {lead.customerName ?? "Unknown customer"}
                           </p>
-                          <p className="text-xs text-slate-500">{lead.jobId}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{lead.jobId}</p>
                         </div>
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusBadge[status]}`}
@@ -82,10 +82,10 @@ export default async function JobsPage() {
                           {status === "none" ? "Not started" : status}
                         </span>
                       </div>
-                      <p className="text-sm text-slate-600">
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
                         {lead.address ?? "No address on file"}
                       </p>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                         {lead.propertyUse && <span>{lead.propertyUse}</span>}
                         {lead.serviceInterested?.length ? (
                           <span>{lead.serviceInterested.join(", ")}</span>

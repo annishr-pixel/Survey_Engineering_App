@@ -64,10 +64,10 @@ export function PhotoUploader({
   }
 
   return (
-    <div className="mt-3 border-t border-slate-100 pt-3">
+    <div className="mt-3 border-t border-slate-100 dark:border-slate-700/60 pt-3">
       <div className="flex flex-wrap items-center gap-3">
         {items.map((p) => (
-          <div key={p.id} className="relative h-20 w-20 overflow-hidden rounded-lg border border-slate-200">
+          <div key={p.id} className="relative h-20 w-20 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
             <Image src={p.blobUrl} alt="Survey photo" fill sizes="80px" className="object-cover" />
             {!readOnly && (
               <button
@@ -83,7 +83,7 @@ export function PhotoUploader({
         ))}
 
         {!readOnly && (
-          <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 text-slate-500 hover:border-brand hover:text-brand">
+          <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:border-brand hover:text-brand">
             <Camera className="h-5 w-5" />
             <span className="text-xs">{busy ? "…" : "Photo"}</span>
             <input
@@ -102,7 +102,7 @@ export function PhotoUploader({
           <span className="text-sm text-slate-400">No photos</span>
         )}
       </div>
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }
