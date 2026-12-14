@@ -23,6 +23,7 @@
     "@vercel/blob": "^0.27.3",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.38.3",
+    "jszip": "^3.10.2",
     "lucide-react": "^0.469.0",
     "motion": "^12.42.2",
     "next": "^15.1.6",

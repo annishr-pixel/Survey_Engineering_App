@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Download } from "lucide-react";
 import { eq } from "drizzle-orm";
 import { getSurveyByJobId, getLeadByJobId, getSurveyPhotos } from "@/lib/db/surveys";
 import { getVisitsForSurvey } from "@/lib/db/visits";
@@ -88,11 +88,18 @@ export default async function SalesSurveyDetailPage({
         <Link href="/sales" className="inline-flex items-center gap-1 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-800">
           <ChevronLeft className="h-4 w-4" /> Completed surveys
         </Link>
-        <div className="mt-1 flex items-center justify-between gap-3">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           <h1 className="page-title">{lead?.customerName ?? jobId}</h1>
-          <Link href={`/sales/${encodeURIComponent(jobId)}/edit`}>
-            <Button>Edit</Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <a href={`/api/survey-pack/${encodeURIComponent(jobId)}`} download>
+              <Button variant="secondary">
+                <Download className="h-4 w-4" aria-hidden /> Download photos &amp; details
+              </Button>
+            </a>
+            <Link href={`/sales/${encodeURIComponent(jobId)}/edit`}>
+              <Button>Edit</Button>
+            </Link>
+          </div>
         </div>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Job {jobId}
