@@ -7,9 +7,20 @@ import { env } from "@/lib/env";
 import * as map from "./map";
 import { ENQ, CUST, CUST_PDF_FIELDS, APPROVAL_YES } from "./fields";
 
-/** Ingestion trigger: both must hold on the Enquiries record. */
-const ENQUIRY_STATUS_TRIGGER = "Initial Estimation Generated";
+/**
+ * Enquiry statuses that surface on the survey-approvals page (and that, with
+ * approval = Y, make a lead eligible for ingestion into the local cache).
+ */
+const ENQUIRY_STATUS_TRIGGERS = ["Initial Estimation Generated"] as const;
 const APPROVAL_TRIGGER = APPROVAL_YES;
+
+/** Notion filter matching any of the trigger statuses. */
+const enquiryStatusFilter = () => ({
+  or: ENQUIRY_STATUS_TRIGGERS.map((s) => ({
+    property: ENQ.status,
+    select: { equals: s },
+  })),
+});
 
 type LeadInsert = typeof leads.$inferInsert;
 
@@ -157,8 +168,9 @@ export type EstimateForApproval = {
 };
 
 /**
- * Enquiries that have an initial estimate and are awaiting (or have received) a
- * customer-approval decision by sales. Queries the Enquiries data source live.
+ * Enquiries at the survey-approval stage (Status = "Initial Estimation
+ * Generated") awaiting — or having received — a customer-approval decision by
+ * sales. Queries the Enquiries data source live.
  */
 export async function queryEstimatesForApproval(): Promise<EstimateForApproval[]> {
   const dataSourceId = await resolveEnquiriesDataSourceId();
@@ -166,7 +178,7 @@ export async function queryEstimatesForApproval(): Promise<EstimateForApproval[]
   let cursor: string | undefined;
   do {
     const body: Record<string, unknown> = {
-      filter: { property: ENQ.status, select: { equals: ENQUIRY_STATUS_TRIGGER } },
+      filter: enquiryStatusFilter(),
       page_size: 100,
     };
     if (cursor) body.start_cursor = cursor;
@@ -203,7 +215,7 @@ async function queryApprovedEnquiries(): Promise<any[]> {
     const body: Record<string, unknown> = {
       filter: {
         and: [
-          { property: ENQ.status, select: { equals: ENQUIRY_STATUS_TRIGGER } },
+          enquiryStatusFilter(),
           { property: ENQ.approval, select: { equals: APPROVAL_TRIGGER } },
         ],
       },
